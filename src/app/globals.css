@@ -1,26 +1,124 @@
 @import "tailwindcss";
+@source "../components/**/*.tsx";
+@source "../hooks/**/*.ts";
+@source "../lib/**/*.ts";
+@source "../app/**/*.tsx";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ── Tailwind v4 dark mode via class (next-themes adds class="dark" to <html>) ── */
+@variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Reset ──────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Lenis controls smooth scrolling — no CSS scroll-behavior here */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+  color-scheme: light dark;
+}
+
+/* ── Theme transition ────────────────────────────────────────── */
+/* Scoped to background/border/color only — NOT transforms/opacity
+   so Framer Motion animations are unaffected. */
+:root {
+  --theme-transition: background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease, fill 0.18s ease;
+}
+
+body,
+header,
+nav,
+footer,
+main,
+section,
+article,
+aside {
+  transition: var(--theme-transition);
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 4px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: #0ea5e9; border-radius: 4px; }
+
+/* ── Selection & focus ──────────────────────────────────────── */
+::selection                  { background: rgba(14, 165, 233, 0.18); color: inherit; }
+:focus-visible               { outline: 2px solid #0ea5e9; outline-offset: 3px; border-radius: 6px; }
+
+/* ── Lenis ──────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body              { height: auto; }
+.lenis.lenis-smooth          { scroll-behavior: auto !important; }
+.lenis.lenis-stopped         { overflow: hidden; }
+
+/* ── Section spacing & centering ───────────────────────────── */
+.section-padding {
+  width: 100%;
+  padding-top: 4.5rem;
+  padding-bottom: 4.5rem;
+  scroll-margin-top: 4rem; /* offset for 64-px fixed navbar */
+}
+@media (min-width: 768px) {
+  .section-padding {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+
+/* Shared inner container — centers content, consistent max-width & padding */
+.section-container {
+  width: 100%;
+  max-width: 64rem;   /* 1024px — matches max-w-5xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+@media (min-width: 640px) {
+  .section-container { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .section-container { padding-left: 2rem;   padding-right: 2rem;   }
+}
+
+/* ── Text gradient (hero name) ──────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #38bdf8 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-shift 6s linear infinite;
+}
+
+/* ── Cursor blink (typewriter) ──────────────────────────────── */
+.cursor-blink {
+  animation: cursor-blink 1.1s step-end infinite;
+}
+
+/* ── Keyframes ──────────────────────────────────────────────── */
+@keyframes gradient-shift {
+  0%   { background-position: 0% center;   }
+  50%  { background-position: 100% center; }
+  100% { background-position: 0% center;   }
+}
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
 }
